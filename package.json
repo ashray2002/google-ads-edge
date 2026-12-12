@@ -54,6 +54,6 @@
   },
   "homepage": "https://github.com/ashray2002/google-ads-edge#readme",
   "devDependencies": {
-    "typescript": "^5.9.0"
+    "typescript": "^7.0.2"
   }
 }
