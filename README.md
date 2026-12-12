@@ -1,5 +1,7 @@
 # google-ads-edge
 
+[![npm version](https://img.shields.io/npm/v/google-ads-edge)](https://www.npmjs.com/package/google-ads-edge) [![CI status](https://github.com/ashray2002/google-ads-edge/actions/workflows/ci.yml/badge.svg)](https://github.com/ashray2002/google-ads-edge/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A small, zero-dependency Google Ads API client that runs where the official Node libraries can't: **Cloudflare Workers, Vercel Edge, Deno, Bun**, and Node 20+.
 
 The popular Node clients (`google-ads-api`, `google-ads-node`) load gRPC, which needs Node's `http2` and `net` modules. Edge runtimes don't have them, so those clients fail on Workers ([Opteo/google-ads-api#513](https://github.com/Opteo/google-ads-api/issues/513)). `google-ads-edge` talks to the Google Ads **REST** API with `fetch` and Web streams only.
