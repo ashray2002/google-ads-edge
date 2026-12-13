@@ -87,6 +87,7 @@ deno run --allow-net --allow-env examples/deno/main.ts
 ```
 
 For Supabase Edge Functions, see [`examples/supabase-edge-function`](examples/supabase-edge-function).
+For Netlify Edge Functions, see [`examples/netlify-edge-function`](examples/netlify-edge-function).
 
 ## Bun
 
