@@ -73,6 +73,7 @@ export default {
 
 No `nodejs_compat` flag is needed. A complete example is in [`examples/cloudflare-worker`](examples/cloudflare-worker).
 For a Hono-routed Worker, see [`examples/hono`](examples/hono).
+For a scheduled daily Worker, see [`examples/cloudflare-cron`](examples/cloudflare-cron).
 
 ## Next.js (Edge route handler)
 

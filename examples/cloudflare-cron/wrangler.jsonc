@@ -1,0 +1,9 @@
+{
+  "name": "google-ads-edge-cloudflare-cron-example",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-01-01",
+  "triggers": {
+    "crons": ["0 6 * * *"]
+  }
+  // Secrets: wrangler secret put GOOGLE_ADS_CLIENT_ID (and the others listed in src/index.ts)
+}

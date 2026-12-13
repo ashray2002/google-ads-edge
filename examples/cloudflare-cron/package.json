@@ -1,0 +1,15 @@
+{
+  "name": "google-ads-edge-cloudflare-cron-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "google-ads-edge": "file:../.."
+  },
+  "devDependencies": {
+    "wrangler": "^4.10.0"
+  }
+}
