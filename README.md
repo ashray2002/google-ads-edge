@@ -1,5 +1,7 @@
 # google-ads-edge
 
+[![npm version](https://img.shields.io/npm/v/google-ads-edge)](https://www.npmjs.com/package/google-ads-edge) [![CI status](https://github.com/ashray2002/google-ads-edge/actions/workflows/ci.yml/badge.svg)](https://github.com/ashray2002/google-ads-edge/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A small, zero-dependency Google Ads API client that runs where the official Node libraries can't: **Cloudflare Workers, Vercel Edge, Deno, Bun**, and Node 20+.
 
 The popular Node clients (`google-ads-api`, `google-ads-node`) load gRPC, which needs Node's `http2` and `net` modules. Edge runtimes don't have them, so those clients fail on Workers ([Opteo/google-ads-api#513](https://github.com/Opteo/google-ads-api/issues/513)). `google-ads-edge` talks to the Google Ads **REST** API with `fetch` and Web streams only.
@@ -73,6 +75,57 @@ export default {
 
 No `nodejs_compat` flag is needed. A complete example is in [`examples/cloudflare-worker`](examples/cloudflare-worker).
 For a Hono-routed Worker, see [`examples/hono`](examples/hono).
+
+Stream GAQL rows as a CSV download. Rows are pulled from Google only as fast as the client reads them, and the request stops if the download is cancelled:
+
+```ts
+import { GoogleAdsClient } from "google-ads-edge";
+
+const csvCell = (value: unknown) => {
+  const text = String(value ?? "");
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+};
+
+export default {
+  async fetch(request: Request, env: Env) {
+    const client = new GoogleAdsClient({
+      clientId: env.GOOGLE_ADS_CLIENT_ID,
+      clientSecret: env.GOOGLE_ADS_CLIENT_SECRET,
+      refreshToken: env.GOOGLE_ADS_REFRESH_TOKEN,
+      developerToken: env.GOOGLE_ADS_DEVELOPER_TOKEN || undefined,
+    });
+    const rows = client.customer(env.GOOGLE_ADS_CUSTOMER_ID).searchStream(`
+      SELECT campaign.name, metrics.cost_micros, metrics.clicks
+      FROM campaign
+      WHERE segments.date DURING LAST_7_DAYS
+    `)[Symbol.asyncIterator]();
+    const encoder = new TextEncoder();
+
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode("campaign,cost_micros,clicks\r\n"));
+      },
+      async pull(controller) {
+        const { value: row, done } = await rows.next();
+        if (done) return controller.close();
+        const cells = [row.campaign?.name, row.metrics?.costMicros, row.metrics?.clicks];
+        controller.enqueue(encoder.encode(cells.map(csvCell).join(",") + "\r\n"));
+      },
+      async cancel() {
+        await rows.return?.(undefined);
+      },
+    });
+
+    return new Response(body, {
+      headers: {
+        "content-type": "text/csv; charset=utf-8",
+        "content-disposition": 'attachment; filename="campaigns.csv"',
+      },
+    });
+  },
+};
+```
+
 For a scheduled daily Worker, see [`examples/cloudflare-cron`](examples/cloudflare-cron).
 
 ## Next.js (Edge route handler)
