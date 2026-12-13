@@ -71,6 +71,60 @@ export default {
 };
 ```
 
+Stream GAQL rows as a CSV download:
+
+```ts
+import { GoogleAdsClient } from "google-ads-edge";
+
+const escapeCsv = (value: unknown) => {
+  const text = String(value ?? "");
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+};
+
+export default {
+  async fetch(request: Request, env: Env) {
+    const client = new GoogleAdsClient({
+      clientId: env.GOOGLE_ADS_CLIENT_ID,
+      clientSecret: env.GOOGLE_ADS_CLIENT_SECRET,
+      refreshToken: env.GOOGLE_ADS_REFRESH_TOKEN,
+      developerToken: env.GOOGLE_ADS_DEVELOPER_TOKEN,
+    });
+    const customer = client.customer(env.GOOGLE_ADS_CUSTOMER_ID);
+    const query = `
+      SELECT campaign.name, metrics.cost_micros, metrics.clicks
+      FROM campaign
+      WHERE segments.date DURING LAST_7_DAYS
+    `;
+    const encoder = new TextEncoder();
+
+    const stream = new ReadableStream({
+      async start(controller) {
+        controller.enqueue(encoder.encode("Campaign,Cost micros,Clicks\r\n"));
+        try {
+          for await (const row of customer.searchStream(query)) {
+            const values = [
+              row.campaign.name,
+              row.metrics.costMicros,
+              row.metrics.clicks,
+            ];
+            controller.enqueue(
+              encoder.encode(`${values.map(escapeCsv).join(",")}\r\n`),
+            );
+          }
+          controller.close();
+        } catch (error) {
+          controller.error(error);
+        }
+      },
+    });
+
+    return new Response(stream, {
+      headers: { "content-type": "text/csv" },
+    });
+  },
+};
+```
+
 No `nodejs_compat` flag is needed. A complete example is in [`examples/cloudflare-worker`](examples/cloudflare-worker).
 
 ## Next.js (Edge route handler)
