@@ -315,3 +315,11 @@ test("utilities", () => {
   assert.equal(fromMicros(undefined), 0);
   assert.equal(toMicros(2.345), 2345000);
 });
+
+test("normalizeCustomerId edge cases", () => {
+  assert.equal(normalizeCustomerId(1234567890), "1234567890");
+  assert.equal(normalizeCustomerId(" 123-456-7890 "), "1234567890");
+  for (const bad of ["123456789", "12345678901", "123-456-789a"]) {
+    assert.throws(() => normalizeCustomerId(bad), (err) => err instanceof TypeError && /expected 10 digits/.test(err.message), bad);
+  }
+});
