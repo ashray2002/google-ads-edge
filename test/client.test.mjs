@@ -316,6 +316,15 @@ test("utilities", () => {
   assert.equal(toMicros(2.345), 2345000);
 });
 
+test("micros conversions handle bigint, negatives, and rounding", () => {
+  assert.equal(fromMicros(1500000n), 1.5);
+  assert.equal(fromMicros(1500000), 1.5);
+  assert.equal(fromMicros(null), 0);
+  assert.equal(fromMicros(""), 0);
+  assert.equal(toMicros(-1.5), -1500000);
+  assert.equal(toMicros(0.0000015), 2);
+});
+
 test("normalizeCustomerId edge cases", () => {
   assert.equal(normalizeCustomerId(1234567890), "1234567890");
   assert.equal(normalizeCustomerId(" 123-456-7890 "), "1234567890");
