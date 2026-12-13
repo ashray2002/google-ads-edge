@@ -2,8 +2,6 @@
 // Declared here so `deno check` knows about it.
 declare const Netlify: { env: { get(key: string): string | undefined } };
 
-// From a local checkout before the first npm publish, run `npm run build` and
-// point this import at the built dist/index.js instead.
 import {
   GoogleAdsApiError,
   GoogleAdsAuthError,
@@ -14,7 +12,6 @@ const requiredEnv = [
   "GOOGLE_ADS_CLIENT_ID",
   "GOOGLE_ADS_CLIENT_SECRET",
   "GOOGLE_ADS_REFRESH_TOKEN",
-  "GOOGLE_ADS_DEVELOPER_TOKEN",
   "GOOGLE_ADS_CUSTOMER_ID",
 ] as const;
 
@@ -31,7 +28,8 @@ export default async (_request: Request): Promise<Response> => {
     clientId: Netlify.env.get("GOOGLE_ADS_CLIENT_ID")!,
     clientSecret: Netlify.env.get("GOOGLE_ADS_CLIENT_SECRET")!,
     refreshToken: Netlify.env.get("GOOGLE_ADS_REFRESH_TOKEN")!,
-    developerToken: Netlify.env.get("GOOGLE_ADS_DEVELOPER_TOKEN")!,
+    // Optional: Google retired developer tokens on 9 Sep 2026; set it only if you still use one.
+    developerToken: Netlify.env.get("GOOGLE_ADS_DEVELOPER_TOKEN") || undefined,
     // Optional manager account to act through.
     loginCustomerId: Netlify.env.get("GOOGLE_ADS_LOGIN_CUSTOMER_ID") ||
       undefined,
